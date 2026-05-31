@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CurrencyGuard — AI Counterfeit Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
+                </div>
+                <span class="logo-text">CurrencyGuard</span>
+            </div>
+            <div class="header-right">
+                <div class="header-badge"><span class="pulse-dot"></span>AI Active</div>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                    <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <circle cx="12" cy="12" r="5" />
+                        <line x1="12" y1="1" x2="12" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="23" />
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                        <line x1="1" y1="12" x2="3" y2="12" />
+                        <line x1="21" y1="12" x2="23" y2="12" />
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                    </svg>
+                    <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-tag">Powered by Deep Learning</div>
+        <h1 class="hero-title">Detect Counterfeit<br><em>Currency</em> Instantly</h1>
+        <p class="hero-sub">Upload an image, video, or use your webcam for real-time AI-powered authenticity
+            verification.</p>
+        <div class="hero-stats">
+            <div class="stat"><span class="stat-num">99.2%</span><span class="stat-label">Accuracy</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-num">&lt;1s</span><span class="stat-label">Speed</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-num" id="scanCountStat">0</span><span class="stat-label">Scans
+                    Today</span></div>
+            <div class="stat-divider"></div>
+            <div class="stat"><span class="stat-num" id="accuracyStat">—</span><span class="stat-label">Session
+                    Real%</span></div>
+        </div>
+    </section>
+
+    <main class="main">
+
+        <!-- Parameters Bar -->
+        <div class="params-bar">
+            <div class="param-group">
+                <label class="param-label">Currency Type</label>
+                <select class="param-select" id="currencyType">
+                    <option value="PKR">🇵🇰 PKR — Pakistani Rupee</option>
+                    <option value="USD">🇺🇸 USD — US Dollar</option>
+                    <option value="EUR">🇪🇺 EUR — Euro</option>
+                    <option value="GBP">🇬🇧 GBP — British Pound</option>
+                    <option value="SAR">🇸🇦 SAR — Saudi Riyal</option>
+                    <option value="AED">🇦🇪 AED — UAE Dirham</option>
+                    <option value="INR">🇮🇳 INR — Indian Rupee</option>
+                </select>
+            </div>
+            <div class="param-group">
+                <label class="param-label">Confidence Threshold</label>
+                <div class="slider-wrap">
+                    <input type="range" id="thresholdSlider" min="50" max="99" value="70" step="1"
+                        oninput="updateThreshold(this.value)">
+                    <span class="slider-val" id="thresholdVal">70%</span>
+                </div>
+            </div>
+            <div class="param-group">
+                <label class="param-label">Analysis Mode</label>
+                <select class="param-select" id="analysisMode">
+                    <option value="standard">Standard</option>
+                    <option value="strict">Strict (low tolerance)</option>
+                    <option value="lenient">Lenient (high tolerance)</option>
+                </select>
+            </div>
+            <div class="param-group">
+                <label class="param-label">Denomination</label>
+                <select class="param-select" id="denomination">
+                    <option value="any">Any</option>
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="500">500</option>
+                    <option value="1000">1000</option>
+                    <option value="5000">5000</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('image', this)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                </svg>
+                Image
+            </button>
+            <button class="tab" onclick="switchTab('batch', this)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="7" width="20" height="14" rx="2" />
+                    <path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z" />
+                </svg>
+                Batch
+            </button>
+            <button class="tab" onclick="switchTab('video', this)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="23 7 16 12 23 17 23 7" />
+                    <rect x="1" y="5" width="15" height="14" rx="2" />
+                </svg>
+                Video
+            </button>
+            <button class="tab" onclick="switchTab('webcam', this)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M20.94 11A8.994 8.994 0 0 0 3.06 13m-.06-1a9 9 0 0 1 18 0" />
+                </svg>
+                Webcam
+            </button>
+            <button class="tab" onclick="switchTab('history', this)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3v5h5" />
+                    <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+                    <path d="M12 7v5l4 2" />
+                </svg>
+                History
+            </button>
+        </div>
+
+        <!-- Panels -->
+        <div class="panels">
+
+            <!-- Image Panel -->
+            <div class="panel active" id="panel-image">
+                <div class="panel-layout">
+                    <div class="panel-left">
+                        <div class="upload-zone" id="imageDropZone"
+                            onclick="document.getElementById('imageInput').click()" ondragover="dragOver(event)"
+                            ondragleave="dragLeave(event)" ondrop="dropImage(event)">
+                            <div class="upload-icon" id="imgUpIcon">
+                                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="17 8 12 3 7 8" />
+                                    <line x1="12" y1="3" x2="12" y2="15" />
+                                </svg>
+                            </div>
+                            <p class="upload-title" id="imgUpTitle">Drop image here</p>
+                            <p class="upload-sub" id="imgUpSub">JPG, PNG, WebP · Click or drag</p>
+                            <div class="upload-preview" id="imagePreview" style="display:none;">
+                                <img id="previewImg" src="" alt="Preview">
+                            </div>
+                        </div>
+                        <input type="file" id="imageInput" accept="image/*" style="display:none;"
+                            onchange="previewImage(this)">
+                    </div>
+                    <div class="panel-right">
+                        <div class="analysis-params">
+                            <h3 class="params-title">Scan Settings</h3>
+                            <div class="param-row">
+                                <span class="pr-label">Currency</span>
+                                <span class="pr-val" id="displayCurrency">PKR</span>
+                            </div>
+                            <div class="param-row">
+                                <span class="pr-label">Denomination</span>
+                                <span class="pr-val" id="displayDenom">Any</span>
+                            </div>
+                            <div class="param-row">
+                                <span class="pr-label">Mode</span>
+                                <span class="pr-val" id="displayMode">Standard</span>
+                            </div>
+                            <div class="param-row">
+                                <span class="pr-label">Min. Confidence</span>
+                                <span class="pr-val" id="displayThreshold">70%</span>
+                            </div>
+                            <div class="params-note">Low confidence results will be flagged for review.</div>
+                        </div>
+                        <button class="btn-primary" onclick="predictImage()">
+                            <span class="btn-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.5">
+                                    <path d="m21 21-4.35-4.35" />
+                                    <circle cx="11" cy="11" r="8" />
+                                </svg></span>
+                            Analyze Image
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Panel -->
+            <div class="panel" id="panel-batch">
+                <div class="upload-zone tall" id="batchDropZone" onclick="document.getElementById('batchInput').click()"
+                    ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropBatch(event)">
+                    <div class="upload-icon batch-icon">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <rect x="2" y="7" width="20" height="14" rx="2" />
+                            <path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z" />
+                        </svg>
+                    </div>
+                    <p class="upload-title">Batch Upload</p>
+                    <p class="upload-sub">Select multiple images at once — analyzed in sequence</p>
+                </div>
+                <input type="file" id="batchInput" accept="image/*" multiple style="display:none;"
+                    onchange="loadBatch(this)">
+                <div class="batch-queue" id="batchQueue" style="display:none;"></div>
+                <button class="btn-primary" onclick="runBatch()" id="btnBatch">
+                    <span class="btn-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg></span>
+                    Analyze All
+                </button>
+            </div>
+
+            <!-- Video Panel -->
+            <div class="panel" id="panel-video">
+                <div class="upload-zone" id="videoDropZone" onclick="document.getElementById('videoInput').click()">
+                    <div class="upload-icon video-icon">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <polygon points="23 7 16 12 23 17 23 7" />
+                            <rect x="1" y="5" width="15" height="14" rx="2" />
+                        </svg>
+                    </div>
+                    <p class="upload-title">Upload Video</p>
+                    <p class="upload-sub">MP4, AVI, MOV — every 10th frame analyzed</p>
+                    <div class="video-name-display" id="videoNameDisplay" style="display:none;"></div>
+                </div>
+                <input type="file" id="videoInput" accept="video/*" style="display:none;"
+                    onchange="showVideoName(this)">
+                <div class="video-settings">
+                    <div class="vsetting">
+                        <label class="param-label">Frame Sample Rate</label>
+                        <select class="param-select sm" id="frameRate">
+                            <option value="5">Every 5th frame</option>
+                            <option value="10" selected>Every 10th frame</option>
+                            <option value="15">Every 15th frame</option>
+                            <option value="30">Every 30th frame</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="predictVideo()">
+                    <span class="btn-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg></span>
+                    Analyze Video
+                </button>
+            </div>
+
+            <!-- Webcam Panel -->
+            <div class="panel" id="panel-webcam">
+                <div class="webcam-status" id="webcamStatus">
+                    <div class="webcam-status-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M20.94 11A8.994 8.994 0 0 0 3.06 13m-.06-1a9 9 0 0 1 18 0" />
+                        </svg>
+                    </div>
+                    <p class="wcs-title">Camera not started</p>
+                    <p class="wcs-sub">Click below to enable your webcam</p>
+                </div>
+                <div class="webcam-container" id="webcamContainer" style="display:none;">
+                    <video id="webcam" autoplay playsinline muted></video>
+                    <div class="webcam-overlay">
+                        <div class="scan-corner tl"></div>
+                        <div class="scan-corner tr"></div>
+                        <div class="scan-corner bl"></div>
+                        <div class="scan-corner br"></div>
+                        <div class="scan-line" id="scanLine"></div>
+                    </div>
+                    <div class="webcam-info-bar">
+                        <span class="wib-item" id="wibCurrency">PKR</span>
+                        <span class="wib-sep">·</span>
+                        <span class="wib-item" id="wibMode">Standard</span>
+                        <span class="wib-sep">·</span>
+                        <span class="wib-item live-dot-wrap"><span class="live-dot"></span> LIVE</span>
+                    </div>
+                </div>
+                <canvas id="canvas" style="display:none;"></canvas>
+                <div class="webcam-actions">
+                    <button class="btn-secondary" id="btnCamToggle" onclick="toggleWebcam()">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M20.94 11A8.994 8.994 0 0 0 3.06 13" />
+                        </svg>
+                        Start Camera
+                    </button>
+                    <button class="btn-primary" onclick="captureWebcam()" id="btnCapture" disabled>
+                        <span class="btn-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.5">
+                                <circle cx="12" cy="12" r="10" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg></span>
+                        Capture & Analyze
+                    </button>
+                </div>
+                <div class="cam-error" id="camError" style="display:none;"></div>
+            </div>
+
+            <!-- History Panel -->
+            <div class="panel" id="panel-history">
+                <div class="history-header">
+                    <h3 class="history-title">Detection History</h3>
+                    <button class="btn-ghost" onclick="clearHistory()">Clear All</button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <path d="M3 3v5h5" />
+                            <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+                            <path d="M12 7v5l4 2" />
+                        </svg>
+                        <p>No scans yet. Start analyzing currency notes.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end panels -->
+
+        <!-- Result -->
+        <div class="result-section" id="resultSection" style="display:none;">
+            <div class="result-card" id="resultCard">
+
+                <!-- Low confidence warning -->
+                <div class="low-conf-warn" id="lowConfWarn" style="display:none;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                    Below confidence threshold — result may be unreliable
+                </div>
+
+                <div class="result-header">
+                    <div class="result-verdict">
+                        <div class="verdict-icon" id="verdictIcon"></div>
+                        <div>
+                            <div class="verdict-meta" id="verdictMeta"></div>
+                            <span id="verdictText"></span>
+                        </div>
+                    </div>
+                    <div class="result-confidence">
+                        <span class="conf-label">Confidence</span>
+                        <span class="confidence-value" id="confidenceValue"></span>
+                    </div>
+                </div>
+
+                <div class="prob-bars">
+                    <div class="prob-row">
+                        <span class="prob-label"><span class="prob-dot fake-dot"></span>Fake</span>
+                        <div class="prob-track">
+                            <div class="prob-fill fake-fill" id="fakeFill"></div>
+                        </div>
+                        <span class="prob-pct" id="fakePct"></span>
+                    </div>
+                    <div class="prob-row">
+                        <span class="prob-label"><span class="prob-dot real-dot"></span>Real</span>
+                        <div class="prob-track">
+                            <div class="prob-fill real-fill" id="realFill"></div>
+                        </div>
+                        <span class="prob-pct" id="realPct"></span>
+                    </div>
+                </div>
+
+                <div class="result-footer">
+                    <div class="frames-info" id="framesInfo" style="display:none;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="2" y="7" width="20" height="15" rx="2" />
+                            <path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z" />
+                        </svg>
+                        <span id="framesText"></span>
+                    </div>
+                    <div class="result-actions">
+                        <button class="btn-ghost sm" onclick="exportResult()">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            Export
+                        </button>
+                        <button class="btn-ghost sm" onclick="copyResult()">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" />
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                            Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div class="error-toast" id="errorToast" style="display:none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span id="errorMsg"></span>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+            <div class="loading-spinner">
+                <div class="spinner-ring"></div>
+                <div class="loading-text" id="loadingText">Analyzing...</div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <p>CurrencyGuard &copy; <span id="year"></span> &nbsp;·&nbsp; AI-powered currency authentication</p>
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // ── Theme ─────────────────────────────────────────────────────────────
+        let isDark = true;
+        function toggleTheme() {
+            isDark = !isDark;
+            document.body.classList.toggle('light-mode', !isDark);
+        }
+
+        // ── Session stats ─────────────────────────────────────────────────────
+        let sessionScans = 0, sessionReal = 0;
+        function updateStats() {
+            document.getElementById('scanCountStat').textContent = sessionScans;
+            const pct = sessionScans ? Math.round((sessionReal / sessionScans) * 100) + '%' : '—';
+            document.getElementById('accuracyStat').textContent = pct;
+        }
+
+        // ── Params sync ───────────────────────────────────────────────────────
+        function updateThreshold(v) {
+            document.getElementById('thresholdVal').textContent = v + '%';
+            document.getElementById('displayThreshold').textContent = v + '%';
+        }
+        document.getElementById('currencyType').addEventListener('change', function () {
+            const v = this.options[this.selectedIndex].text.split('—')[0].trim().replace(/[^\w\s]/g, '').trim();
+            document.getElementById('displayCurrency').textContent = this.value;
+            document.getElementById('wibCurrency').textContent = this.value;
+        });
+        document.getElementById('denomination').addEventListener('change', function () {
+            document.getElementById('displayDenom').textContent = this.value === 'any' ? 'Any' : this.value;
+        });
+        document.getElementById('analysisMode').addEventListener('change', function () {
+            document.getElementById('displayMode').textContent = this.options[this.selectedIndex].text.split(' ')[0];
+            document.getElementById('wibMode').textContent = this.options[this.selectedIndex].text.split(' ')[0];
+        });
+
+        // ── Tabs ──────────────────────────────────────────────────────────────
+        function switchTab(name, el) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('panel-' + name).classList.add('active');
+            hideResult(); hideError();
+            if (name !== 'webcam') stopWebcam();
+        }
+
+        // ── Drag & Drop ───────────────────────────────────────────────────────
+        function dragOver(e) { e.preventDefault(); e.currentTarget.classList.add('dragover'); }
+        function dragLeave(e) { e.currentTarget.classList.remove('dragover'); }
+        function dropImage(e) {
+            e.preventDefault(); e.currentTarget.classList.remove('dragover');
+            const f = e.dataTransfer.files[0];
+            if (f && f.type.startsWith('image/')) { setImageFile(f); }
+        }
+        function dropBatch(e) {
+            e.preventDefault(); e.currentTarget.classList.remove('dragover');
+            loadBatchFiles(e.dataTransfer.files);
+        }
+        function previewImage(input) { if (input.files[0]) setImageFile(input.files[0]); }
+        function setImageFile(file) {
+            const dt = new DataTransfer(); dt.items.add(file);
+            document.getElementById('imageInput').files = dt.files;
+            const r = new FileReader();
+            r.onload = e => {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('imagePreview').style.display = 'block';
+                document.getElementById('imgUpIcon').style.display = 'none';
+                document.getElementById('imgUpTitle').textContent = file.name;
+                document.getElementById('imgUpSub').textContent = (file.size / 1024).toFixed(0) + ' KB · Click to change';
+            };
+            r.readAsDataURL(file);
+        }
+        function showVideoName(input) {
+            if (input.files[0]) {
+                const d = document.getElementById('videoNameDisplay');
+                d.textContent = '▶  ' + input.files[0].name;
+                d.style.display = 'block';
+            }
+        }
+
+        // ── Batch ─────────────────────────────────────────────────────────────
+        let batchFiles = [];
+        function loadBatch(input) { loadBatchFiles(input.files); }
+        function loadBatchFiles(files) {
+            batchFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
+            const q = document.getElementById('batchQueue');
+            if (!batchFiles.length) return;
+            q.style.display = 'grid';
+            q.innerHTML = '';
+            batchFiles.forEach((f, i) => {
+                const div = document.createElement('div');
+                div.className = 'batch-item';
+                div.id = 'bitem-' + i;
+                const r = new FileReader();
+                r.onload = ev => { div.innerHTML = `<img src="${ev.target.result}"><span class="bitem-name">${f.name}</span><span class="bitem-status" id="bstatus-${i}">Pending</span>`; };
+                r.readAsDataURL(f);
+                q.appendChild(div);
+            });
+        }
+        async function runBatch() {
+            if (!batchFiles.length) { showError('No images selected for batch analysis.'); return; }
+            showLoading('Processing batch...');
+            const results = [];
+            for (let i = 0; i < batchFiles.length; i++) {
+                const statusEl = document.getElementById('bstatus-' + i);
+                if (statusEl) statusEl.textContent = 'Analyzing...';
+                const fd = new FormData(); fd.append('image', batchFiles[i]);
+                try {
+                    const r = await fetch('/predict-image', { method: 'POST', body: fd });
+                    const d = await r.json();
+                    results.push({ file: batchFiles[i].name, ...d });
+                    if (statusEl) {
+                        statusEl.textContent = d.prediction ? d.prediction.toUpperCase() : 'Error';
+                        statusEl.className = 'bitem-status ' + (d.prediction === 'fake' ? 'bs-fake' : 'bs-real');
+                    }
+                    addToHistory(d, batchFiles[i].name);
+                } catch { if (statusEl) statusEl.textContent = 'Failed'; }
+            }
+            hideLoading();
+            showBatchSummary(results);
+        }
+        function showBatchSummary(results) {
+            const fakes = results.filter(r => r.prediction === 'fake').length;
+            const reals = results.filter(r => r.prediction === 'real').length;
+            showResult({
+                prediction: fakes > reals ? 'fake' : 'real', confidence: 0,
+                fake_probability: Math.round(fakes / results.length * 100),
+                real_probability: Math.round(reals / results.length * 100),
+                batch_summary: `${results.length} images — ${reals} authentic, ${fakes} counterfeit`
+            });
+        }
+
+        // ── Webcam ────────────────────────────────────────────────────────────
+        let webcamStream = null;
+
+        async function toggleWebcam() {
+            if (webcamStream) { stopWebcam(); return; }
+            const btn = document.getElementById('btnCamToggle');
+            const statusEl = document.getElementById('webcamStatus');
+            const containerEl = document.getElementById('webcamContainer');
+            const camErr = document.getElementById('camError');
+            camErr.style.display = 'none';
+            btn.textContent = 'Starting...';
+            btn.disabled = true;
+
+            try {
+                const constraints = {
+                    video: {
+                        width: { ideal: 1280, min: 640 },
+                        height: { ideal: 720, min: 480 },
+                        facingMode: 'environment'
+                    }
+                };
+                // Try environment camera first, fall back to any
+                let stream;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia(constraints);
+                } catch {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                }
+
+                webcamStream = stream;
+                const video = document.getElementById('webcam');
+                video.srcObject = stream;
+
+                // Wait for video metadata to load
+                await new Promise((resolve, reject) => {
+                    video.onloadedmetadata = resolve;
+                    video.onerror = reject;
+                    setTimeout(reject, 8000); // 8s timeout
+                });
+
+                await video.play();
+
+                statusEl.style.display = 'none';
+                containerEl.style.display = 'block';
+                document.getElementById('btnCapture').disabled = false;
+                btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Stop Camera`;
+                btn.disabled = false;
+
+            } catch (err) {
+                webcamStream = null;
+                btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M20.94 11A8.994 8.994 0 0 0 3.06 13"/></svg> Start Camera`;
+                btn.disabled = false;
+
+                let msg = 'Camera error: ';
+                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                    msg += 'Permission denied. Allow camera access in your browser settings.';
+                } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                    msg += 'No camera found on this device.';
+                } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+                    msg += 'Camera is already in use by another application.';
+                } else if (err.name === 'OverconstrainedError') {
+                    msg += 'Camera resolution not supported. Try a different camera.';
+                } else if (err.name === 'TypeError') {
+                    msg += 'Camera API not supported. Use HTTPS or localhost.';
+                } else {
+                    msg += err.message || err.name || 'Unknown error';
+                }
+                camErr.textContent = msg;
+                camErr.style.display = 'flex';
+            }
+        }
+
+        function stopWebcam() {
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(t => t.stop());
+                webcamStream = null;
+            }
+            document.getElementById('webcam').srcObject = null;
+            document.getElementById('webcamContainer').style.display = 'none';
+            document.getElementById('webcamStatus').style.display = 'flex';
+            document.getElementById('btnCapture').disabled = true;
+            const btn = document.getElementById('btnCamToggle');
+            btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M20.94 11A8.994 8.994 0 0 0 3.06 13"/></svg> Start Camera`;
+        }
+
+        async function captureWebcam() {
+            const video = document.getElementById('webcam');
+            if (!video.srcObject || video.readyState < 2) {
+                showError('Camera not ready. Please wait a moment.'); return;
+            }
+            const canvas = document.getElementById('canvas');
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+
+            canvas.toBlob(async function (blob) {
+                if (!blob) { showError('Failed to capture frame.'); return; }
+                const fd = new FormData();
+                fd.append('webcam_image', blob, 'webcam.jpg');
+                showLoading('Analyzing frame...');
+                try {
+                    const res = await fetch('/predict-webcam', { method: 'POST', body: fd });
+                    const data = await res.json();
+                    showResult(data);
+                    addToHistory(data, 'Webcam capture');
+                } catch { hideLoading(); showError('Connection failed. Is Flask running?'); }
+            }, 'image/jpeg', 0.92);
+        }
+
+        // ── Predictions ───────────────────────────────────────────────────────
+        async function predictImage() {
+            const file = document.getElementById('imageInput').files[0];
+            if (!file) { showError('Please select an image first.'); return; }
+            const fd = new FormData(); fd.append('image', file);
+            showLoading('Analyzing image...');
+            try {
+                const r = await fetch('/predict-image', { method: 'POST', body: fd });
+                const d = await r.json();
+                showResult(d);
+                addToHistory(d, file.name);
+            } catch { hideLoading(); showError('Connection failed. Is Flask running?'); }
+        }
+        async function predictVideo() {
+            const file = document.getElementById('videoInput').files[0];
+            if (!file) { showError('Please select a video first.'); return; }
+            const fd = new FormData(); fd.append('video', file);
+            showLoading('Processing video frames...');
+            try {
+                const r = await fetch('/predict-video', { method: 'POST', body: fd });
+                const d = await r.json();
+                showResult(d);
+                addToHistory(d, file.name);
+            } catch { hideLoading(); showError('Connection failed. Is Flask running?'); }
+        }
+
+        // ── Show / hide helpers ───────────────────────────────────────────────
+        function showLoading(txt) {
+            document.getElementById('loadingText').textContent = txt || 'Analyzing...';
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            hideResult(); hideError();
+        }
+        function hideLoading() { document.getElementById('loadingOverlay').style.display = 'none'; }
+        function showError(msg) {
+            document.getElementById('errorMsg').textContent = msg;
+            document.getElementById('errorToast').style.display = 'flex';
+        }
+        function hideError() { document.getElementById('errorToast').style.display = 'none'; }
+        function hideResult() { document.getElementById('resultSection').style.display = 'none'; }
+
+        let lastResultData = null;
+
+        function showResult(data) {
+            hideLoading();
+            if (data.error) { showError(data.error); return; }
+            lastResultData = data;
+
+            sessionScans++;
+            if (data.prediction === 'real') sessionReal++;
+            updateStats();
+
+            const isFake = data.prediction === 'fake';
+            const threshold = parseInt(document.getElementById('thresholdSlider').value);
+            const card = document.getElementById('resultCard');
+            card.className = 'result-card ' + (isFake ? 'result-fake' : 'result-real');
+
+            const lowWarn = document.getElementById('lowConfWarn');
+            lowWarn.style.display = (data.confidence < threshold) ? 'flex' : 'none';
+
+            const currency = document.getElementById('currencyType').value;
+            const denom = document.getElementById('denomination').value;
+            document.getElementById('verdictMeta').textContent =
+                currency + (denom !== 'any' ? ' · ' + denom : '') + ' · ' + new Date().toLocaleTimeString();
+            document.getElementById('verdictText').textContent = isFake ? 'COUNTERFEIT' : 'AUTHENTIC';
+            document.getElementById('verdictIcon').innerHTML = isFake
+                ? `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`
+                : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+
+            document.getElementById('confidenceValue').textContent = data.confidence + '%';
+            document.getElementById('fakePct').textContent = data.fake_probability + '%';
+            document.getElementById('realPct').textContent = data.real_probability + '%';
+
+            // Animate bars after a tick
+            setTimeout(() => {
+                document.getElementById('fakeFill').style.width = data.fake_probability + '%';
+                document.getElementById('realFill').style.width = data.real_probability + '%';
+            }, 50);
+
+            if (data.frames_checked) {
+                document.getElementById('framesText').textContent = data.frames_checked + ' frames analyzed';
+                document.getElementById('framesInfo').style.display = 'flex';
+            } else if (data.batch_summary) {
+                document.getElementById('framesText').textContent = data.batch_summary;
+                document.getElementById('framesInfo').style.display = 'flex';
+            } else {
+                document.getElementById('framesInfo').style.display = 'none';
+            }
+
+            const s = document.getElementById('resultSection');
+            s.style.display = 'block';
+            setTimeout(() => s.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+        }
+
+        // ── History ───────────────────────────────────────────────────────────
+        let history = [];
+        function addToHistory(data, source) {
+            if (!data || data.error) return;
+            history.unshift({
+                prediction: data.prediction,
+                confidence: data.confidence,
+                fake_probability: data.fake_probability,
+                real_probability: data.real_probability,
+                source: source || 'Unknown',
+                time: new Date().toLocaleTimeString(),
+                currency: document.getElementById('currencyType').value,
+                denom: document.getElementById('denomination').value
+            });
+            renderHistory();
+        }
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (!history.length) {
+                list.innerHTML = `<div class="history-empty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg><p>No scans yet.</p></div>`;
+                return;
+            }
+            list.innerHTML = history.map((h, i) => `
+        <div class="history-item ${h.prediction}">
+            <div class="hi-indicator ${h.prediction === 'fake' ? 'hi-fake' : 'hi-real'}"></div>
+            <div class="hi-body">
+                <div class="hi-top">
+                    <span class="hi-verdict ${h.prediction === 'fake' ? 'fake-text' : 'real-text'}">${h.prediction.toUpperCase()}</span>
+                    <span class="hi-meta">${h.currency}${h.denom !== 'any' ? ' · ' + h.denom : ''} · ${h.time}</span>
+                </div>
+                <div class="hi-source">${h.source}</div>
+                <div class="hi-conf">
+                    <span>Fake ${h.fake_probability}%</span>
+                    <span>Real ${h.real_probability}%</span>
+                    <span>Confidence ${h.confidence}%</span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+        }
+        function clearHistory() {
+            history = [];
+            sessionScans = 0; sessionReal = 0;
+            updateStats();
+            renderHistory();
+        }
+
+        // ── Export / Copy ─────────────────────────────────────────────────────
+        function exportResult() {
+            if (!lastResultData) return;
+            const d = lastResultData;
+            const currency = document.getElementById('currencyType').value;
+            const denom = document.getElementById('denomination').value;
+            const mode = document.getElementById('analysisMode').value;
+            const txt = [
+                '=== CurrencyGuard Detection Report ===',
+                'Date: ' + new Date().toLocaleString(),
+                'Currency: ' + currency,
+                'Denomination: ' + (denom === 'any' ? 'Not specified' : denom),
+                'Mode: ' + mode,
+                '─────────────────────────────',
+                'VERDICT: ' + d.prediction.toUpperCase(),
+                'Confidence: ' + d.confidence + '%',
+                'Fake Probability: ' + d.fake_probability + '%',
+                'Real Probability: ' + d.real_probability + '%',
+                d.frames_checked ? 'Frames Analyzed: ' + d.frames_checked : '',
+                '─────────────────────────────',
+                'Generated by CurrencyGuard AI'
+            ].filter(Boolean).join('\n');
+
+            const blob = new Blob([txt], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'CurrencyGuard_Report_' + Date.now() + '.txt';
+            a.click();
+        }
+        function copyResult() {
+            if (!lastResultData) return;
+            const d = lastResultData;
+            const txt = `CurrencyGuard: ${d.prediction.toUpperCase()} | Confidence: ${d.confidence}% | Fake: ${d.fake_probability}% | Real: ${d.real_probability}%`;
+            navigator.clipboard.writeText(txt).then(() => {
+                const btn = event.currentTarget;
+                const orig = btn.innerHTML;
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.innerHTML = orig, 1500);
+            });
+        }
+    </script>
+</body>
+
+</html>
